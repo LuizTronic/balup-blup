@@ -56,12 +56,26 @@ label{font-size:13px;font-weight:600;color:var(--gri);display:flex;flex-directio
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:rgba(20,40,80,.92);color:#fff;padding:10px 16px;
   border-radius:20px;font-size:14.5px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.gor{opacity:1;transform:translate(-50%,0)}
+.ozet{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px;font-size:14px}
+.ozet b{font-size:15px}
+.ozet span{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.yan{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.yan button{width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,253,248,.9);font-size:22px;box-shadow:0 3px 12px rgba(10,30,70,.22);cursor:pointer;padding:0}
+.yan button:active{transform:translateY(2px)}
+.alt button{position:relative}
+.alt button.yeni::after{content:"";position:absolute;top:6px;right:10px;width:11px;height:11px;border-radius:50%;background:var(--pembe);border:2px solid #fff}
+.urun{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e6eef3;border-radius:12px;padding:8px 8px 8px 12px}
+.urun button{border:0;border-radius:10px;background:var(--su);color:#fff;font:700 14px var(--yazi);padding:9px 12px;min-width:84px;cursor:pointer}
+.urun button:disabled{background:#e3edf3;color:var(--gri)}
+.ozelSatir{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--mur);font-weight:400}
+.ozelSatir button{border:0;background:none;font-size:20px;color:var(--gri);padding:4px 10px;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div class="ust">
+  <div class="ozet"><b>Balup Blup</b><span id="ozetYazi"></span></div>
   <div class="olcu"><span>🍤 Tokluk</span><div class="cubuk"><i id="tokCubuk"></i></div><b id="tokYazi"></b></div>
   <div class="olcu"><span>🫧 Temizlik</span><div class="cubuk"><i id="temizCubuk" class="temiz"></i></div><b id="temizYazi"></b></div>
   <div class="hal" id="hal"></div>
@@ -72,8 +86,13 @@ label{font-size:13px;font-weight:600;color:var(--gri);display:flex;flex-directio
   <button id="bYem"><span>🍤</span>Yem ver</button>
   <button id="bSil"><span>🧽</span>Camı sil</button>
   <button id="bNot"><span>💌</span>Not bırak</button>
-  <button id="bDefter"><span>📖</span>Defter</button>
-  <button id="bBalik"><span>🐠</span>Balıklar</button>
+  <button id="bSoru"><span>❓</span>Soru</button>
+  <button id="bDukkan"><span>🛍️</span>Dükkan</button>
+</div>
+<div class="yan">
+  <button id="bDefter" aria-label="Not defteri">📖</button>
+  <button id="bBalik" aria-label="Balıklar ve ayarlar">🐠</button>
+  <button id="bOyun" aria-label="Kabarcık oyunu">🫧</button>
 </div>
 
 <dialog id="dGiris"><form method="dialog" class="kagit">
@@ -107,8 +126,36 @@ label{font-size:13px;font-weight:600;color:var(--gri);display:flex;flex-directio
   <h2>Balıklar 🐠</h2>
   <div id="balikListe" style="display:flex;flex-direction:column;gap:8px"></div>
   <p class="gri" id="sevgiYazi"></p>
+  <p class="gri" id="yavruYazi"></p>
   <label>Ben kimim<input id="benAd" maxlength="16" autocomplete="off"></label>
+  <label>Özel günler (o gün akvaryum süslenir)<div id="ozelListe"></div></label>
+  <div class="sira"><input id="ozelAd" maxlength="20" placeholder="Yıl dönümü" autocomplete="off"><input id="ozelTarih" type="date"></div>
+  <button class="dugme ikinci" id="ozelEkle">Özel gün ekle</button>
   <div class="sira"><button class="dugme ikinci" id="bDavet">Davet linki 💌</button><button class="dugme" data-kapat>Tamam</button></div>
+</div></dialog>
+
+<dialog id="dSoru"><div class="kagit">
+  <h2>Günün sorusu ❓</h2>
+  <div class="mektup" id="sMetin"></div>
+  <div class="liste" id="sGovde"></div>
+  <p class="gri" id="sGecmisBaslik" hidden>Önceki günler</p>
+  <div class="liste" id="sGecmis"></div>
+  <button class="dugme ikinci" data-kapat>Kapat</button>
+</div></dialog>
+
+<dialog id="dDukkan"><div class="kagit">
+  <h2>Dükkan 🛍️</h2>
+  <p id="dkBakiye" style="font-weight:700"></p>
+  <div class="liste" id="dkListe"></div>
+  <p class="gri">İnci kazanmak: yem 2, cam silme 3, günün sorusu 2, günün ilk sevmesi 1, günün ilk notu 1, kabarcık oyunu günde en çok 5.</p>
+  <button class="dugme ikinci" data-kapat>Kapat</button>
+</div></dialog>
+
+<dialog id="dYavru"><div class="kagit">
+  <h2>Yumurta çatlıyor 🐣</h2>
+  <p class="gri">Yeni bir yavru geliyor. Adını sen koy.</p>
+  <input id="yAd" maxlength="14" placeholder="Yavrunun adı" autocomplete="off">
+  <button class="dugme" id="yTamam">Hoş geldin de</button>
 </div></dialog>
 
 <div id="toast"></div>
@@ -211,7 +258,15 @@ function yeniDurum() {
     baliklar: [{ id: "b1", ad: "Limon", tur: 3 }, { id: "b2", ad: "Mercan", tur: 0 }, { id: "b3", ad: "Bulut", tur: 2 }],
     tok: 55, tokT: t, yemKim: "", yemT: 0,
     temizT: t - 24 * SAAT, temizKim: "",
-    ziyaret: {}, sevgi: { gun: "", n: {} }, notlar: {} };
+    ziyaret: {}, sevgi: { gun: "", n: {} }, notlar: {},
+    gelis: {},            // gelis[gün][ad] = 1: o gün kim uğradı
+    yumurta: null,        // { id, t, tur }: kumda bekleyen yumurta
+    yumurtaGun: "",       // son yumurtanın bırakıldığı gün; ortak günler bundan sonrası sayılır
+    inci: {}, harcanan: {},   // kişi başı kazanılan ve harcanan inci; herkes yalnız kendi sayısını yazar
+    gunluk: {},           // gunluk[ad] = { gun, sev, not, oyun }: günde bir verilen ödüller
+    susler: {},           // susler[id] = 1: alınan süsler
+    cevap: {},            // cevap[gün] = { s: soru, c: { ad: cevap } }
+    ozel: [] };           // [{ ad, ay, gun }]: yıl dönümü, doğum günü
 }
 let D = yeniDurum();
 let ben = localStorage.getItem("bb_ben") || "";
@@ -228,7 +283,7 @@ function duzelt(d) {                     // eksik alan kalmasın
 async function tazele() {
   try {
     const d = await depo.yukle();
-    if (d) { duzelt(d); for (const y of kuyruk) uygula(d, y); D = d; sakla(); balikEsle(); }
+    if (d) { duzelt(d); for (const y of kuyruk) uygula(d, y); D = d; sakla(); balikEsle(); yumurtaBak(); }
     bag(true);
   } catch { bag(false); }
 }
@@ -262,6 +317,57 @@ function once(t) {
   if (f < GUN) return Math.floor(f / SAAT) + " sa önce";
   return Math.floor(f / GUN) + " gün önce";
 }
+/* Yavru: ikinizin de uğradığı 3 gün birikince kuma yumurta bırakılır, 1 gün sonra çatlar, yavru 5 günde büyür. */
+const EN_COK_BALIK = 8, ORTAK_GUN = 3, KULUCKA = 24 * SAAT, BUYUME = 5 * GUN;
+const ortakGun = () => Object.entries(D.gelis).filter(([g, k]) => g > (D.yumurtaGun || "") && Object.keys(k || {}).length >= 2).length;
+const yumurtaHazir = () => D.yumurta && simdi() - D.yumurta.t >= KULUCKA;
+const boyOrani = b => b.dogum ? 0.45 + 0.55 * kis((simdi() - b.dogum) / BUYUME, 0, 1) : 1;
+function yumurtaBak() {
+  if (!hazir || D.yumurta || D.baliklar.length >= EN_COK_BALIK || ortakGun() < ORTAK_GUN) return;
+  yaz([[["yumurta"], { id: "b" + simdi().toString(36), t: simdi(), tur: Math.floor(Math.random() * RENK.length) }], [["yumurtaGun"], bugun()]]);
+  toast("Kuma bir yumurta bırakılmış 🥚");
+}
+/* İnci: toplam kazanılan eksi toplam harcanan. */
+const topla = o => Object.values(o || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+const bakiye = () => Math.max(0, topla(D.inci) - topla(D.harcanan));
+const gunlukAl = () => { const g = D.gunluk[ben]; return g && g.gun === bugun() ? g : { gun: bugun() }; };
+function kazan(n, gunlukEk) {
+  const y = [[["inci", ben], (D.inci[ben] || 0) + n]];
+  if (gunlukEk) y.push([["gunluk", ben], { ...gunlukAl(), ...gunlukEk }]);
+  yaz(y);
+  parca.push({ x: W / 2, y: ustY + 60, vy: -18, yazi: "+" + n + " inci 🦪", omur: 1.8, kucuk: true });
+}
+/* Seri: ikinizin de uğradığı art arda gün sayısı (bugün henüz tamamlanmadıysa dünden sayar). */
+function seri() {
+  const ortak = d => Object.keys(D.gelis[d.toLocaleDateString("sv")] || {}).length >= 2;
+  const d = new Date(); let n = 0;
+  if (!ortak(d)) d.setDate(d.getDate() - 1);
+  while (ortak(d) && n < 3660) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+/* Kutlama: yılbaşı ve Sevgililer Günü kendiliğinden, yıl dönümü ve doğum günü ayarlardan. */
+let K = { yilbasi: false, kalp: false, ad: "" };
+function kutlama() {
+  const d = new Date(), ay = d.getMonth() + 1, gun = d.getDate();
+  const ozel = (D.ozel || []).find(o => o.ay === ay && o.gun === gun), sevgili = ay === 2 && gun === 14;
+  return { yilbasi: (ay === 12 && gun >= 15) || (ay === 1 && gun <= 5), kalp: !!ozel || sevgili, ad: ozel ? ozel.ad : sevgili ? "Sevgililer Günü" : "" };
+}
+const SORULAR = ["Beni ilk gördüğünde aklından ne geçti?", "Birlikte yaptığımız en güzel şey neydi?", "Bugün seni en çok ne güldürdü?",
+  "Benimle gitmek istediğin ilk yer neresi?", "Bende en sevdiğin huy hangisi?", "Bugün günün nasıl geçti, tek cümleyle anlat.",
+  "Birlikte izlemek istediğin film ya da dizi ne?", "Seni en çok hangi yemek mutlu eder?", "Çocukken en sevdiğin oyun neydi?",
+  "Bana hiç söylemediğin küçük bir şey söyle.", "Birlikte öğrenmek istediğin bir şey var mı?", "Sana en iyi gelen sarılma nasıl bir sarılma?",
+  "Şu an yanında olsam ne yapardık?", "Benimle ilgili en sevdiğin anın hangisi?", "Bu hafta seni en çok ne yordu?",
+  "Hayalindeki ev nasıl bir yer?", "Bana bir lakap tak, neden o olduğunu da yaz.", "En sevdiğin mevsim hangisi, o mevsimde ne yapalım?",
+  "Seni en çok ne sakinleştirir?", "Bir günlüğüne her şeyi yapabilsek ne yapardık?", "Bende seni şaşırtan şey ne oldu?",
+  "Bugün aklına kaç kere geldim?", "Şu sıralar en sevdiğin şarkı hangisi?", "Birlikte pişirmek istediğin yemek ne?",
+  "Küçükken ne olmak isterdin?", "Sana kendini en iyi hissettiren sözüm hangisiydi?", "Bir sonraki buluşmamızda ilk ne yapalım?",
+  "Seni en çok hangi huyum güldürüyor?", "Bugün minnettar olduğun bir şey söyle.", "Bir hayvan olsaydım hangisi olurdum, neden?",
+  "Yağmurlu bir günde birlikte ne yapalım?", "En son ne zaman çok mutlu oldun?", "Benden bir dileğin olsa ne isterdin?",
+  "Balıklarımızdan hangisi sana daha çok benziyor?", "Birlikte gitmek istediğin deniz kenarı neresi?", "Beni en çok ne zaman özlüyorsun?",
+  "On yıl sonra bir pazar sabahımız nasıl olsun?", "Bugün bana ne anlatmak isterdin?", "En sevdiğin tatlı ne, bir gün beraber yiyelim mi?",
+  "Bu akvaryuma ne eklesek güzel olur?"];
+const bugunSoru = () => { const d = new Date(); return SORULAR[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / GUN) % SORULAR.length]; };
+const soruBekliyor = () => ((D.cevap[bugun()] || {}).c || {})[ben] === undefined;
 const bekleyenler = () => Object.values(D.notlar).filter(n => n.kim !== ben && !n.okundu).sort((a, b) => a.t - b.t);
 
 /* ---------- Üst panel ---------- */
@@ -269,8 +375,13 @@ function arayuz() {
   const t = Math.round(tokluk()), tm = Math.round((1 - kir()) * 100);
   $("#tokCubuk").style.width = t + "%"; $("#tokCubuk").classList.toggle("az", t < 25); $("#tokYazi").textContent = "%" + t;
   $("#temizCubuk").style.width = tm + "%"; $("#temizCubuk").classList.toggle("az", tm < 20); $("#temizYazi").textContent = "%" + tm;
+  K = kutlama();
+  const s = seri();
+  $("#ozetYazi").textContent = "🦪 " + bakiye() + (s ? "  ·  🔥 " + s + " gün" : "");
+  $("#bSoru").classList.toggle("yeni", !!ben && soruBekliyor());
   let hal;
-  if (t < 25) hal = "Karınları acıkmış, yem bekliyorlar";
+  if (K.ad) hal = "🎉 Bugün: " + K.ad;
+  else if (t < 25) hal = "Karınları acıkmış, yem bekliyorlar";
   else if (tm < 20) hal = "Cam yosun tutmuş, silinmek istiyor";
   else if (gece()) hal = "Uyuyorlar 🌙";
   else hal = "Balıklar keyifli";
@@ -293,7 +404,7 @@ function boyut() {
   const o = Math.min(window.devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
   cv.width = W * o; cv.height = H * o; ctx.setTransform(o, 0, 0, o, 0, 0);
-  kumY = H - 118; ustY = 128;
+  kumY = H - 118; ustY = 154;
 }
 addEventListener("resize", boyut); boyut();
 
@@ -353,11 +464,87 @@ function adim(dt, t) {
   kabarcik = kabarcik.filter(k => k.y > -10);
   for (const p of parca) { p.y += p.vy * dt; p.omur -= dt; }
   parca = parca.filter(p => p.omur > 0);
+  if (K.yilbasi && Math.random() < dt * 5) kar.push({ x: rast(0, W), y: -5, r: rast(1.5, 3.5), f: rast(0, 6) });
+  for (const k of kar) { k.y += (18 + k.r * 6) * dt; k.x += Math.sin(t / 700 + k.f) * 12 * dt; }
+  kar = kar.filter(k => k.y < kumY + 10);
+  if (K.kalp && Math.random() < dt * 0.9) parca.push({ x: rast(20, W - 20), y: kumY, vy: -45, yazi: "💗", omur: 4 });
+  if (oyun) {
+    if (simdi() > oyun.bit) oyunBitir();
+    else {
+      if (t > oyun.sonraki) { oyun.liste.push({ x: rast(40, W - 40), y: kumY + 30, r: rast(20, 32), v: rast(80, 140), f: rast(0, 6) }); oyun.sonraki = t + rast(240, 460); }
+      for (const k of oyun.liste) { k.y -= k.v * dt; k.x += Math.sin(t / 350 + k.f) * 18 * dt; }
+      oyun.liste = oyun.liste.filter(k => k.y > ustY - 40);
+    }
+  }
 }
+
+/* ---------- Süsler: dükkandan alınır, kumda sabit yerlerinde durur ---------- */
+const URUN = [
+  { id: "yildiz", ad: "Deniz yıldızı", sim: "⭐", fiyat: 10, x: 0.62 },
+  { id: "kabuk", ad: "Deniz kabuğu", sim: "🐚", fiyat: 15, x: 0.27 },
+  { id: "bitki", ad: "Pembe bitki", sim: "🌷", fiyat: 20, x: 0.40 },
+  { id: "mercan", ad: "Mercan", sim: "🌺", fiyat: 25, x: 0.72 },
+  { id: "sandik", ad: "Hazine sandığı", sim: "💰", fiyat: 40, x: 0.15 },
+  { id: "kale", ad: "Minik kale", sim: "🏰", fiyat: 60, x: 0.85 },
+  { id: "yumurta", ad: "Yumurta (yeni yavru)", sim: "🥚", fiyat: 50 }
+];
+const SUS = {
+  yildiz(x, y) {
+    ctx.fillStyle = "#ff9f6b"; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 14; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    ctx.fill();
+  },
+  kabuk(x, y) {
+    ctx.fillStyle = "#ffd9e6"; ctx.beginPath(); ctx.arc(x, y + 8, 18, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = "#f0a3bf"; ctx.lineWidth = 1.5;
+    for (let i = 1; i < 5; i++) { const a = Math.PI + i * Math.PI / 5; ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.lineTo(x + Math.cos(a) * 18, y + 8 + Math.sin(a) * 18); ctx.stroke(); }
+  },
+  bitki(x, y, t) {
+    ctx.strokeStyle = "#ff8fc0"; ctx.lineWidth = 7; ctx.lineCap = "round";
+    for (let s = -1; s <= 1; s++) {
+      ctx.beginPath(); ctx.moveTo(x + s * 9, y + 14);
+      for (let j = 1; j <= 5; j++) ctx.lineTo(x + s * 9 + s * j * 2 + Math.sin(t / 1000 + j * 0.8 + s) * j * 2.4, y + 14 - (52 - Math.abs(s) * 14) * j / 5);
+      ctx.stroke();
+    }
+  },
+  mercan(x, y) {
+    ctx.strokeStyle = "#ff6f91"; ctx.lineCap = "round";
+    const dal = (x1, y1, a, u, d) => {
+      const x2 = x1 + Math.cos(a) * u, y2 = y1 + Math.sin(a) * u;
+      ctx.lineWidth = 3 + d * 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      if (d) { dal(x2, y2, a - 0.55, u * 0.72, d - 1); dal(x2, y2, a + 0.55, u * 0.72, d - 1); }
+    };
+    dal(x, y + 14, -Math.PI / 2, 24, 2);
+  },
+  sandik(x, y, t) {
+    ctx.fillStyle = "#8a5a2b"; ctx.beginPath(); ctx.roundRect(x - 24, y - 12, 48, 28, 4); ctx.fill();
+    ctx.fillStyle = "#a66f38"; ctx.beginPath(); ctx.roundRect(x - 25, y - 26, 50, 17, [10, 10, 2, 2]); ctx.fill();
+    ctx.fillStyle = "#f5c542"; ctx.fillRect(x - 25, y - 12, 50, 4); ctx.fillRect(x - 4, y - 14, 8, 10);
+    ctx.fillStyle = "rgba(255,240,150," + (0.5 + Math.sin(t / 400) * 0.4) + ")"; ctx.beginPath(); ctx.arc(x + 14, y - 30, 3, 0, 7); ctx.fill();
+  },
+  kale(x, y) {
+    ctx.fillStyle = "#c9b8a6";
+    ctx.fillRect(x - 34, y - 44, 18, 60); ctx.fillRect(x + 16, y - 44, 18, 60); ctx.fillRect(x - 18, y - 24, 36, 40);
+    for (const kx of [x - 34, x + 16]) for (let i = 0; i < 3; i += 2) ctx.fillRect(kx + i * 6, y - 52, 6, 8);
+    ctx.fillStyle = "#e8785a";
+    for (const kx of [x - 25, x + 25]) { ctx.beginPath(); ctx.moveTo(kx - 12, y - 52); ctx.lineTo(kx, y - 74); ctx.lineTo(kx + 12, y - 52); ctx.fill(); }
+    ctx.fillStyle = "#5b4a3f"; ctx.beginPath(); ctx.roundRect(x - 8, y - 6, 16, 22, [8, 8, 0, 0]); ctx.fill();
+    ctx.fillRect(x - 28, y - 30, 6, 9); ctx.fillRect(x + 22, y - 30, 6, 9);
+  }
+};
+function agacCiz(x, y) {                 // yılbaşı ağacı
+  ctx.fillStyle = "#6b4a2b"; ctx.fillRect(x - 4, y, 8, 14);
+  ctx.fillStyle = "#2f9e63";
+  [[26, 0], [21, -18], [15, -34]].forEach(([g, dy]) => { ctx.beginPath(); ctx.moveTo(x - g, y + dy); ctx.lineTo(x, y + dy - 26); ctx.lineTo(x + g, y + dy); ctx.fill(); });
+  [["#ff5d73", -10, -6], ["#ffd75e", 8, -12], ["#6fc3ff", -5, -26], ["#ff5d73", 6, -32]].forEach(([r, dx, dy]) => { ctx.fillStyle = r; ctx.beginPath(); ctx.arc(x + dx, y + dy, 3, 0, 7); ctx.fill(); });
+  ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.arc(x, y - 62, 5, 0, 7); ctx.fill();
+}
+let kar = [], oyun = null;
 
 function balikCiz(b, t, uzgun, uyku) {
   const tur = D.baliklar.find(x => x.id === b.id)?.tur ?? 0;
-  const [r1, r2] = (uzgun ? SOLUK : RENK)[tur % RENK.length], r = b.r;
+  const kayit = D.baliklar.find(x => x.id === b.id);
+  const [r1, r2] = (uzgun ? SOLUK : RENK)[tur % RENK.length], r = b.r * (kayit ? boyOrani(kayit) : 1);
   const kuy = Math.sin(t / (uyku ? 520 : 150) + b.faz);
   ctx.save();
   ctx.translate(b.x, b.y + Math.sin(t / 700 + b.faz) * 3 - Math.sin(b.zipla * Math.PI) * 14);
@@ -383,8 +570,26 @@ function balikCiz(b, t, uzgun, uyku) {
   if (uzgun) ctx.arc(r * 1.12, r * 0.48, r * 0.17, 1.15 * Math.PI, 1.85 * Math.PI);
   else ctx.arc(r * 1.12, r * 0.18, r * 0.17, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
+  if (K.yilbasi) {                                                                                                              // yılbaşı şapkası
+    ctx.fillStyle = "#e5484d"; ctx.beginPath(); ctx.moveTo(-r * 0.15, -r * 0.92); ctx.lineTo(r * 0.2, -r * 1.75); ctx.lineTo(r * 0.85, -r * 0.6); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = r * 0.22; ctx.beginPath(); ctx.moveTo(-r * 0.15, -r * 0.92); ctx.lineTo(r * 0.85, -r * 0.6); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(r * 0.2, -r * 1.75, r * 0.17, 0, 7); ctx.fill();
+  }
   ctx.restore();
   if (uyku && Math.sin(t / 900 + b.faz) > 0.2) { ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "600 13px sans-serif"; ctx.fillText("z", b.x + b.yon * b.r, b.y - b.r * 1.3); }
+}
+
+const yumurtaYer = () => ({ x: W * 0.47, y: kumY + 2 });
+function yumurtaCiz(t) {
+  const { x, y } = yumurtaYer(), hazirMi = yumurtaHazir();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(hazirMi ? Math.sin(t / 110) * 0.16 * (Math.sin(t / 900) > 0 ? 1 : 0) : Math.sin(t / 1300) * 0.04);
+  if (hazirMi) { ctx.fillStyle = "rgba(255,245,180,.35)"; ctx.beginPath(); ctx.arc(0, -4, 30 + Math.sin(t / 300) * 3, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#fff6e6"; ctx.beginPath(); ctx.ellipse(0, -4, 13, 17, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = RENK[D.yumurta.tur % RENK.length][0]; ctx.globalAlpha = 0.55;
+  [[-5, -9, 3], [5, -2, 3.5], [-3, 4, 2.5]].forEach(([a, b2, r]) => { ctx.beginPath(); ctx.arc(a, b2, r, 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  if (hazirMi) { ctx.strokeStyle = "#8a7a60"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(-4, -2); ctx.lineTo(0, -7); ctx.lineTo(4, -2); ctx.lineTo(9, -6); ctx.stroke(); }
+  ctx.restore();
 }
 
 let siseX = 0, siseY = 0;
@@ -416,6 +621,9 @@ function ciz(t) {
   ctx.fillStyle = g ? "#5b5670" : "#f3dfae"; ctx.beginPath(); ctx.moveTo(0, kumY + 14);                       // kum
   for (let x = 0; x <= W; x += 20) ctx.lineTo(x, kumY + 8 + Math.sin(x / 46) * 6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
   ctx.fillStyle = g ? "#4a4660" : "#d9c08a"; [[0.3, 22, 9], [0.36, 12, 6], [0.68, 18, 8]].forEach(([fx, a, b]) => { ctx.beginPath(); ctx.ellipse(W * fx, kumY + 20, a, b, 0, 0, 7); ctx.fill(); });
+  for (const u of URUN) if (u.x && D.susler[u.id]) SUS[u.id](W * u.x, kumY + 4, t);
+  if (K.yilbasi) agacCiz(W * 0.345, kumY + 4);
+  if (D.yumurta) yumurtaCiz(t);
   ctx.fillStyle = "#c98a3c"; for (const y of yemler) { ctx.beginPath(); ctx.arc(y.x, y.y, 3.5, 0, 7); ctx.fill(); }
   for (const b of canli) balikCiz(b, t, uzgun, uyku);
   if (bekleyenler().length && !silMod) siseCiz(t);
@@ -423,6 +631,17 @@ function ciz(t) {
     const x = c.gx * W, y = c.gy * H, r = W / 8 * c.b;
     const yg = ctx.createRadialGradient(x, y, 0, x, y, r); yg.addColorStop(0, "rgba(70,150,70,.42)"); yg.addColorStop(1, "rgba(70,150,70,0)");
     ctx.fillStyle = yg; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(255,255,255,.85)"; for (const k of kar) { ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, 7); ctx.fill(); }
+  if (oyun) {
+    for (const k of oyun.liste) {
+      ctx.fillStyle = "rgba(210,245,255,.38)"; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(k.x - k.r * 0.35, k.y - k.r * 0.35, k.r * 0.18, 0, 7); ctx.fill();
+    }
+    const yazi = "🫧 " + oyun.puan + "   ⏱ " + Math.max(0, Math.ceil((oyun.bit - simdi()) / 1000)) + " sn";
+    ctx.font = "700 20px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,40,80,.55)";
+    ctx.strokeText(yazi, W / 2, ustY + 26); ctx.fillStyle = "#fff"; ctx.fillText(yazi, W / 2, ustY + 26);
   }
   ctx.textAlign = "center";
   for (const p of parca) { ctx.globalAlpha = kis(p.omur * 1.5, 0, 1); ctx.fillStyle = "#fff"; ctx.font = p.kucuk ? "600 14px sans-serif" : "22px sans-serif"; ctx.fillText(p.yazi, p.x, p.y); }
@@ -445,13 +664,20 @@ async function silBitir() {
   silMod = false; silHedef = 0; silYer = null; $("#bSil").classList.remove("acik");
   for (let i = 0; i < 12; i++) parca.push({ x: rast(30, W - 30), y: rast(ustY, kumY), vy: -20, yazi: "✨", omur: rast(0.8, 1.6) });
   yaz([[["temizT"], simdi()], [["temizKim"], ben]]);
+  kazan(3);
   yosun.forEach(c => c.silindi = false);
   toast("Cam pırıl pırıl ✨");
 }
 cv.addEventListener("pointerdown", e => {
   basili = true; const x = e.clientX, y = e.clientY;
+  if (oyun) {
+    const i = oyun.liste.findIndex(k => Math.hypot(k.x - x, k.y - y) < k.r + 12);
+    if (i >= 0) { const k = oyun.liste.splice(i, 1)[0]; oyun.puan++; parca.push({ x: k.x, y: k.y, vy: -30, yazi: "✨", omur: 0.5 }); }
+    return;
+  }
   if (silMod) return sil(x, y);
   if (bekleyenler().length && Math.hypot(siseX - x, siseY - y) < 44) return notAc(bekleyenler()[0]);
+  if (D.yumurta && Math.hypot(yumurtaYer().x - x, yumurtaYer().y - 4 - y) < 36) return yumurtaDokun();
   const b = canli.map(c => [Math.hypot(c.x - x, c.y - y), c]).sort((a, z) => a[0] - z[0])[0];
   if (b && b[0] < b[1].r * 2.2) return sev(b[1]);
   parca.push({ x, y, vy: -12, yazi: "◦", omur: 0.6 });
@@ -459,6 +685,24 @@ cv.addEventListener("pointerdown", e => {
 });
 cv.addEventListener("pointermove", e => { if (basili && silMod) sil(e.clientX, e.clientY); });
 addEventListener("pointerup", () => { basili = false; });
+
+function yumurtaDokun() {
+  if (!yumurtaHazir()) {
+    const kalan = Math.max(1, Math.ceil((KULUCKA - (simdi() - D.yumurta.t)) / SAAT));
+    return toast("Yumurta ısınıyor, " + kalan + " saat kaldı 🥚");
+  }
+  $("#yAd").value = ""; $("#dYavru").showModal();
+}
+$("#yTamam").onclick = () => {
+  $("#dYavru").close();
+  const y = D.yumurta; if (!y) return;                 // öbür telefon daha önce çatlatmış olabilir
+  const ad = $("#yAd").value.trim() || "Minik", yer = yumurtaYer();
+  yaz([[["baliklar"], [...D.baliklar.filter(b => b.id !== y.id), { id: y.id, ad, tur: y.tur, dogum: simdi() }]], [["yumurta"], null]]);
+  balikEsle();
+  const c = canli.find(k => k.id === y.id); if (c) { c.x = yer.x; c.y = yer.y - 20; }
+  for (let i = 0; i < 8; i++) parca.push({ x: yer.x + rast(-40, 40), y: yer.y - rast(10, 70), vy: -25, yazi: i % 2 ? "💗" : "✨", omur: rast(0.9, 1.7) });
+  toast(ad + " dünyaya geldi 🐣");
+};
 
 function sev(b) {
   b.zipla = 1;
@@ -470,6 +714,7 @@ function sev(b) {
     const n = sevBekleyen; sevBekleyen = 0;
     if (D.sevgi.gun !== bugun()) yaz([[["sevgi"], { gun: bugun(), n: { [ben]: n } }]]);
     else yaz([[["sevgi", "n", ben], (D.sevgi.n[ben] || 0) + n]]);
+    if (!gunlukAl().sev) kazan(1, { sev: 1 });
   }, 1500);
 }
 
@@ -479,6 +724,7 @@ $("#bYem").onclick = async () => {
   for (let i = 0; i < 7; i++) yemler.push({ x: rast(W * 0.2, W * 0.8), y: ustY - rast(0, 40), f: rast(0, 6), omur: 14 });
   const t = simdi();
   yaz([[["tok"], Math.round(Math.min(100, tokluk() + 50))], [["tokT"], t], [["yemKim"], ben], [["yemT"], t]]);
+  kazan(2);
 };
 $("#bSil").onclick = () => {
   if (silMod) { silMod = false; silYer = null; $("#bSil").classList.remove("acik"); return; }
@@ -492,6 +738,7 @@ $("#nGonder").onclick = async () => {
   $("#dNot").close();
   const id = "n" + simdi().toString(36) + Math.random().toString(36).slice(2, 6);
   yaz([[["notlar", id], { id, kim: ben, metin, t: simdi(), okundu: 0 }]]);
+  if (!gunlukAl().not) kazan(1, { not: 1 });
   toast("Şişe suya bırakıldı 🍾");
 };
 let acikNot = null;
@@ -524,7 +771,11 @@ $("#bBalik").onclick = () => {
   }
   const sv = D.sevgi.gun === bugun() ? Object.entries(D.sevgi.n).map(([k, v]) => k + " " + v + " kez").join(", ") : "";
   $("#sevgiYazi").textContent = sv ? "Bugün sevildiler: " + sv : "Bugün henüz sevilmediler. Balığa dokun.";
+  $("#yavruYazi").textContent = D.yumurta ? (yumurtaHazir() ? "Yumurta çatlamak üzere, kumdaki yumurtaya dokun 🐣" : "Kumda bir yumurta ısınıyor 🥚")
+    : D.baliklar.length >= EN_COK_BALIK ? "Akvaryum doldu, yeni yavru için yer yok."
+    : "Yeni yavru için ikinizin de uğradığı gün: " + Math.min(ortakGun(), ORTAK_GUN) + "/" + ORTAK_GUN;
   $("#benAd").value = ben;
+  ozelCiz();
   $("#dBalik").showModal();
 };
 $("#benAd").onchange = () => { const ad = $("#benAd").value.trim(); if (ad) { ben = ad; localStorage.setItem("bb_ben", ben); ziyaretYaz(); } };
@@ -537,8 +788,93 @@ $("#bDavet").onclick = async () => {
 };
 document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
 
+/* ---------- Özel günler ---------- */
+function ozelCiz() {
+  const kutu = $("#ozelListe"); kutu.replaceChildren();
+  (D.ozel || []).forEach((o, i) => {
+    const s = document.createElement("div"), y = document.createElement("span"), b = document.createElement("button");
+    s.className = "ozelSatir"; y.textContent = o.ad + " · " + o.gun + "." + String(o.ay).padStart(2, "0"); b.textContent = "×"; b.setAttribute("aria-label", "Sil");
+    b.onclick = e => { e.preventDefault(); yaz([[["ozel"], D.ozel.filter((_, j) => j !== i)]]); ozelCiz(); };
+    s.append(y, b); kutu.append(s);
+  });
+}
+$("#ozelEkle").onclick = () => {
+  const ad = $("#ozelAd").value.trim(), tarih = $("#ozelTarih").value;
+  if (!ad || !tarih) return toast("Bir ad yaz ve tarih seç");
+  const [, ay, gun] = tarih.split("-").map(Number);
+  yaz([[["ozel"], [...(D.ozel || []), { ad, ay, gun }]]]);
+  $("#ozelAd").value = ""; $("#ozelTarih").value = ""; ozelCiz();
+};
+
+/* ---------- Günün sorusu ---------- */
+function kart(baslik, metin, benim) {
+  const a = document.createElement("article"), s = document.createElement("small"), m = document.createElement("div");
+  if (benim) a.className = "benim"; s.textContent = baslik; m.textContent = metin; a.append(s, m); return a;
+}
+function soruCiz() {
+  const g = bugun(), kayit = D.cevap[g] || {}, c = kayit.c || {}, soru = kayit.s || bugunSoru();
+  $("#sMetin").textContent = soru;
+  const govde = $("#sGovde"); govde.replaceChildren();
+  const digerleri = Object.keys(c).filter(k => k !== ben);
+  if (c[ben] === undefined) {
+    const p = document.createElement("p"), ta = document.createElement("textarea"), b = document.createElement("button");
+    p.className = "gri"; p.textContent = digerleri.length ? digerleri[0] + " cevapladı. Sen de yaz, ikisi birlikte açılsın." : "Cevabını yaz. İkiniz de yazınca cevaplar açılır.";
+    ta.maxLength = 280; ta.placeholder = "Cevabın"; b.className = "dugme"; b.textContent = "Gönder";
+    b.onclick = () => { const metin = ta.value.trim(); if (!metin) return; yaz([[["cevap", g, "s"], soru], [["cevap", g, "c", ben], metin]]); kazan(2); soruCiz(); };
+    govde.append(p, ta, b);
+  } else if (!digerleri.length) {
+    const p = document.createElement("p"); p.className = "gri"; p.textContent = "Cevabın kaydedildi. O da yazınca ikisi birlikte açılır.";
+    govde.append(kart(ben, c[ben], true), p);
+  } else for (const k of [ben, ...digerleri]) govde.append(kart(k, c[k], k === ben));
+  const gecmis = Object.entries(D.cevap).filter(([gun, k]) => gun !== g && Object.keys((k || {}).c || {}).length >= 2).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 30);
+  $("#sGecmisBaslik").hidden = !gecmis.length;
+  const kutu = $("#sGecmis"); kutu.replaceChildren();
+  for (const [gun, k] of gecmis) kutu.append(kart(gun.split("-").reverse().join(".") + " · " + (k.s || ""), Object.entries(k.c).map(([ad, m]) => ad + ": " + m).join("\n")));
+}
+$("#bSoru").onclick = () => { soruCiz(); $("#dSoru").showModal(); };
+
+/* ---------- Dükkan ---------- */
+function dukkanCiz() {
+  $("#dkBakiye").textContent = "İncileriniz: " + bakiye() + " 🦪";
+  const kutu = $("#dkListe"); kutu.replaceChildren();
+  for (const u of URUN) {
+    const s = document.createElement("div"), y = document.createElement("span"), b = document.createElement("button");
+    s.className = "urun"; y.textContent = u.sim + " " + u.ad; b.textContent = u.fiyat + " 🦪";
+    if (u.id === "yumurta") {
+      if (D.yumurta) { b.disabled = true; b.textContent = "Kumda var"; }
+      else if (D.baliklar.length >= EN_COK_BALIK) { b.disabled = true; b.textContent = "Yer yok"; }
+    } else if (D.susler[u.id]) { b.disabled = true; b.textContent = "Alındı ✓"; }
+    b.onclick = () => al(u);
+    s.append(y, b); kutu.append(s);
+  }
+}
+function al(u) {
+  const eksik = u.fiyat - bakiye();
+  if (eksik > 0) return toast(eksik + " inci daha lazım");
+  const y = [[["harcanan", ben], (D.harcanan[ben] || 0) + u.fiyat]];
+  if (u.id === "yumurta") y.push([["yumurta"], { id: "b" + simdi().toString(36), t: simdi(), tur: Math.floor(Math.random() * RENK.length) }]);
+  else y.push([["susler", u.id], 1]);
+  yaz(y); dukkanCiz();
+  toast(u.id === "yumurta" ? "Yumurta kuma bırakıldı 🥚" : u.ad + " akvaryuma kondu");
+}
+$("#bDukkan").onclick = () => { dukkanCiz(); $("#dDukkan").showModal(); };
+
+/* ---------- Kabarcık oyunu: 30 saniye, her 8 kabarcık 1 inci, günde en çok 5 ---------- */
+$("#bOyun").onclick = () => {
+  if (oyun) return;
+  if (silMod) { silMod = false; silYer = null; $("#bSil").classList.remove("acik"); }
+  oyun = { bit: simdi() + 30000, puan: 0, liste: [], sonraki: 0 };
+  toast("Kabarcıkları patlat! 30 saniye");
+};
+function oyunBitir() {
+  const p = oyun.puan; oyun = null;
+  const odul = Math.max(0, Math.min(Math.floor(p / 8), 5 - (gunlukAl().oyun || 0)));
+  if (odul) kazan(odul, { oyun: (gunlukAl().oyun || 0) + odul });
+  toast(p + " kabarcık patlattın" + (odul ? ", +" + odul + " inci 🦪" : Math.floor(p / 8) ? ". Bugünkü oyun incisi doldu" : ""));
+}
+
 /* ---------- Açılış ---------- */
-const ziyaretYaz = () => { if (ben) yaz([[["ziyaret", ben], simdi()]]); };
+const ziyaretYaz = () => { if (ben) { yaz([[["ziyaret", ben], simdi()], [["gelis", bugun(), ben], 1]]); yumurtaBak(); } };
 const adSor = yeni => new Promise(bitti => {
   const g = $("#dGiris");
   $("#gAciklama").textContent = yeni ? "Yeni bir akvaryum kurulacak. Sana davet linki geldiyse önce onu aç. Adını yaz." : "Balıklar kimin geldiğini bilsin. Adını yaz.";
